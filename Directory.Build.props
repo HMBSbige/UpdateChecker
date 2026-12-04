@@ -10,7 +10,7 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/HMBSbige/UpdateChecker</PackageProjectUrl>
     <RepositoryUrl>https://github.com/HMBSbige/UpdateChecker</RepositoryUrl>
-    <PackageTags>UpdateChecker</PackageTags>
+    <PackageTags>update;update-checker;updatechecker;version-check;github;github-releases;semver;aot</PackageTags>
     <UseArtifactsOutput>true</UseArtifactsOutput>
   </PropertyGroup>
 

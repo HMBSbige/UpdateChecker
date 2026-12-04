@@ -3,7 +3,7 @@
   <PropertyGroup>
     <IsAotCompatible>true</IsAotCompatible>
     <VerifyReferenceAotCompatibility>true</VerifyReferenceAotCompatibility>
-    <Description>Check for .NET app updates.</Description>
+    <Description>Checks whether a newer version of a .NET app has been released.</Description>
     <PackageId>HMBSbige.UpdateChecker</PackageId>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
