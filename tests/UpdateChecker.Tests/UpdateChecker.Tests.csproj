@@ -1,9 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <UseAppHost>false</UseAppHost>
-  </PropertyGroup>
-
   <ItemGroup>
     <PackageReference Include="TUnit" />
   </ItemGroup>

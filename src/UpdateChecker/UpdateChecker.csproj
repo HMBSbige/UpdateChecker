@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <IsPackable>true</IsPackable>
     <IsAotCompatible>true</IsAotCompatible>
+    <VerifyReferenceAotCompatibility>true</VerifyReferenceAotCompatibility>
     <Description>Check for .NET app updates.</Description>
     <PackageId>HMBSbige.UpdateChecker</PackageId>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
