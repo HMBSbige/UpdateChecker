@@ -2,31 +2,63 @@ namespace UpdateChecker.Tests;
 
 public class DefaultVersionSchemeTests
 {
-	[Test]
-	public async Task Compare_OrdersVersionStrings()
-	{
-		DefaultVersionScheme scheme = new();
+	private readonly DefaultVersionScheme _scheme = new();
 
-		await Assert.That(scheme.Compare("2.3.1.0", "2.3.1")).IsGreaterThan(0);
-		await Assert.That(scheme.Compare("2.0.0.0", "2.3.1")).IsLessThan(0);
-		await Assert.That(scheme.Compare("1.3.1.0", "2.3.1")).IsLessThan(0);
-		await Assert.That(scheme.Compare("2.3.1.0", "1.3.1")).IsGreaterThan(0);
-		await Assert.That(scheme.Compare("1.2", "1.3")).IsLessThan(0);
-		await Assert.That(scheme.Compare("1.3", "1.2")).IsGreaterThan(0);
-		await Assert.That(scheme.Compare("1.3", "1.3")).IsEqualTo(0);
-		await Assert.That(scheme.Compare("1.2.1", "1.2")).IsGreaterThan(0);
-		await Assert.That(scheme.Compare("2.3.1", "2.4")).IsLessThan(0);
-		await Assert.That(scheme.Compare("1.3.2", "1.3.1")).IsGreaterThan(0);
+	[Test]
+	[Arguments("1.2.3", "1.2.3")]
+	[Arguments("v1.2.3", "1.2.3")]
+	[Arguments("V1.2.3", "1.2.3")]
+	[Arguments("1.2", "1.2.0")]
+	[Arguments("1.2.3.0", "1.2.3")]
+	[Arguments("1.2.3.4", "1.2.3.4")]
+	[Arguments("2.0.0-beta.1", "2.0.0-beta.1")]
+	[Arguments("1.0.0+abc", "1.0.0")]
+	[Arguments("v2.0.0-rc.1+abc", "2.0.0-rc.1")]
+	public async Task TryParse_NormalizesVersion(string value, string expected)
+	{
+		bool result = _scheme.TryParse(value, out string version);
+
+		using (Assert.Multiple())
+		{
+			await Assert.That(result).IsTrue();
+			await Assert.That(version).IsEqualTo(expected);
+		}
 	}
 
 	[Test]
-	public async Task TryParse_TrimsLeadingVByDefault()
+	[Arguments("")]
+	[Arguments("v")]
+	[Arguments("not-a-version")]
+	[Arguments("release-1.2.3")]
+	[Arguments("vv1.2.3")]
+	public async Task TryParse_RejectsInvalidVersion(string value)
 	{
-		DefaultVersionScheme scheme = new();
+		bool result = _scheme.TryParse(value, out string version);
 
-		bool result = scheme.TryParse("v1.2.3", out string version);
+		using (Assert.Multiple())
+		{
+			await Assert.That(result).IsFalse();
+			await Assert.That(version).IsEmpty();
+		}
+	}
 
-		await Assert.That(result).IsTrue();
-		await Assert.That(version).IsEqualTo("1.2.3");
+	[Test]
+	[Arguments("1.3", "1.2", 1)]
+	[Arguments("1.2.1", "1.2", 1)]
+	[Arguments("2.3.1", "2.4", -1)]
+	[Arguments("1.2.3.4", "1.2.3", 1)]
+	[Arguments("1.0.0", "1.0.0-beta.1", 1)]
+	[Arguments("1.0.0-beta.2", "1.0.0-beta.1", 1)]
+	[Arguments("1.0.0-beta.10", "1.0.0-beta.2", 1)]
+	[Arguments("1.0.0-rc.1", "1.0.0-beta.1", 1)]
+	[Arguments("1.2", "1.2.0", 0)]
+	[Arguments("1.2.3.0", "1.2.3", 0)]
+	public async Task Compare_OrdersVersions(string x, string y, int expectedSign)
+	{
+		using (Assert.Multiple())
+		{
+			await Assert.That(Math.Sign(_scheme.Compare(x, y))).IsEqualTo(expectedSign);
+			await Assert.That(Math.Sign(_scheme.Compare(y, x))).IsEqualTo(-expectedSign);
+		}
 	}
 }
