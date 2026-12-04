@@ -180,10 +180,10 @@ public class GitHubReleasesUpdateCheckerTests
 	{
 		public bool TryParse(string value, out string version)
 		{
-			const string Prefix = "release-";
+			const string prefix = "release-";
 
-			version = value.StartsWith(Prefix, StringComparison.Ordinal)
-				? value.Substring(Prefix.Length)
+			version = value.StartsWith(prefix, StringComparison.Ordinal)
+				? value.Substring(prefix.Length)
 				: value;
 			return version.Length == 8 && version.All(char.IsDigit);
 		}
